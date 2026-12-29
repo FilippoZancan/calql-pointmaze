@@ -80,6 +80,19 @@ In `<results_dir>/analysis`: `summary.md` (start here), `success.png`, `diagnost
 * **Steps per episode:** separates methods once they all reach the goal.
 * **Policy actions below the floor:** how often the floor is active. Near 0 means Cal-QL is behaving exactly like CQL.
 
+## First results
+
+3 seeds on Medium with the default settings, run in the cloud ([all files](results/cloud_medium)). The dataset was regenerated with Minari's own script, because the original could not be downloaded there, so expect small differences from your own runs.
+
+| Method | Before online | At the end | Regret |
+|---|---|---|---|
+| Cal-QL | 75% ± 10 | 78% ± 13 | **0.23** ± 0.12 |
+| CQL | 47% ± 20 | 82% ± 2 | 0.26 ± 0.10 |
+| RLPD | 0% | 93% ± 13 | 0.43 ± 0.02 |
+| Online only | 0% | **97%** ± 6 | 0.46 ± 0.13 |
+
+![Success rate on Medium](results/cloud_medium/analysis/success.png)
+
 ## Settings, and what differs from the paper
 
 Kept from the authors' [AntMaze script](https://github.com/nakamotoo/Cal-QL/blob/main/scripts/run_antmaze.sh): penalty weight 5 tuned to an action gap of 0.8, maximum over sampled actions in the target, no entropy term in the target, discount 0.99, learning rates 1e-4 (actor) and 3e-4 (critic), batch size 256, half offline samples online, 1 update per step, reward × 10 − 5.

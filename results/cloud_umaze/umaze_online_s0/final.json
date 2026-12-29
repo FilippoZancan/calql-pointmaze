@@ -1,0 +1,8 @@
+{
+  "run_name": "umaze_online_s0",
+  "wall_minutes": 1.0076181888580322,
+  "offline_minutes": 5.5631001790364584e-08,
+  "success_before_online": 0.0,
+  "success_final": 0.26666666666666666,
+  "regret": 0.775
+}

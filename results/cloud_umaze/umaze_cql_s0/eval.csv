@@ -1,0 +1,17 @@
+phase,step,success_rate,episode_length,discounted_return
+offline,0,0,300,-500
+offline,2000,1,93,-291.13
+offline,4000,1,88.85,-282.28
+offline,6000,1,95.3,-282.83
+offline,8000,1,81.35,-267.13
+online,0,1,86.45,-273.8
+online,1000,1,66.4,-226.31
+online,2000,1,69.05,-230.97
+online,3000,1,70.05,-233
+online,4000,1,71.7,-236.1
+online,5000,1,70,-233.25
+online,6000,1,70,-232.8
+online,7000,1,68.55,-230.22
+online,8000,1,68.1,-228.55
+online,9000,1,68.65,-229.97
+online,10000,1,68.75,-230.19

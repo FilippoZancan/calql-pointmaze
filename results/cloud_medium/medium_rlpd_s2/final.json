@@ -1,0 +1,8 @@
+{
+  "run_name": "medium_rlpd_s2",
+  "wall_minutes": 5.511007376511892,
+  "offline_minutes": 5.960464477539063e-08,
+  "success_before_online": 0.0,
+  "success_final": 1.0,
+  "regret": 0.43499999999999994
+}

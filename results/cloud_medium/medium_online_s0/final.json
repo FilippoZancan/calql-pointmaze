@@ -1,0 +1,8 @@
+{
+  "run_name": "medium_online_s0",
+  "wall_minutes": 6.2543137510617575,
+  "offline_minutes": 6.357828776041667e-08,
+  "success_before_online": 0.0,
+  "success_final": 1.0,
+  "regret": 0.505
+}

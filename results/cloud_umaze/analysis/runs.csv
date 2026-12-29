@@ -1,0 +1,5 @@
+run,method,seed,finished,success_before,success_final,worst,regret,steps_per_episode
+umaze_calql_s0,calql,0,True,1.0,1.0,1.0,0.0,67.11666666666666
+umaze_cql_s0,cql,0,True,1.0,1.0,1.0,0.0,68.5
+umaze_online_s0,online,0,True,0.0,0.26666666666666666,,0.775,231.54999999999998
+umaze_rlpd_s0,rlpd,0,True,0.0,0.5,,0.765,173.48333333333335

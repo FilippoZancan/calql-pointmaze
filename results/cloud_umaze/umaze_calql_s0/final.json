@@ -1,0 +1,8 @@
+{
+  "run_name": "umaze_calql_s0",
+  "wall_minutes": 10.367735135555268,
+  "offline_minutes": 5.098362243175506,
+  "success_before_online": 1.0,
+  "success_final": 1.0,
+  "regret": 0.0
+}

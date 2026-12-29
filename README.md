@@ -94,14 +94,16 @@ In `<results_dir>/analysis`: `summary.md` (start here), `success.png`, `diagnost
 
 ![Success rate on Medium](results/cloud_medium/analysis/success.png)
 
-On Large there is only **one seed** per method so far ([all files](results/cloud_large)). On Medium, seeds differed a lot, so this ranking may change.
+The same on Large, 3 seeds ([all files](results/cloud_large)):
 
 | Method | Before online | At the end | Regret |
 |---|---|---|---|
-| Cal-QL | 10% | 63% | 0.55 |
-| CQL | 70% | 57% | 0.45 |
-| RLPD | 0% | 88% | 0.50 |
-| Online only | 0% | 3% | 0.95 |
+| Cal-QL | 12% ± 8 | 46% ± 15 | 0.71 ± 0.14 |
+| CQL | 53% ± 15 | 48% ± 8 | **0.49** ± 0.08 |
+| RLPD | 2% ± 3 | **71%** ± 16 | 0.54 ± 0.04 |
+| Online only | 2% ± 3 | 24% ± 29 | 0.87 ± 0.16 |
+
+![Success rate on Large](results/cloud_large/analysis/success.png)
 
 ## Settings, and what differs from the paper
 

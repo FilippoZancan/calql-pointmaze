@@ -4,10 +4,10 @@ Mean ± standard deviation over seeds.
 
 | Method | Seeds | Success before online | Success at the end | Lowest online | Regret | Steps per episode at the end |
 |---|---|---|---|---|---|---|
-| Cal-QL | 1 | 10% | 63% | 5% | 0.55 | 496 |
-| CQL | 1 | 70% | 57% | 50% | 0.45 | 443 |
-| RLPD | 1 | 0% | 88% | - | 0.50 | 246 |
-| Online only | 1 | 0% | 3% | - | 0.95 | 775 |
+| Cal-QL | 3 | 12% ± 8 | 46% ± 15 | 5% ± 5 | 0.71 ± 0.14 | 573 ± 75 |
+| CQL | 3 | 53% ± 15 | 48% ± 8 | 40% ± 10 | 0.49 ± 0.08 | 499 ± 50 |
+| RLPD | 3 | 2% ± 3 | 71% ± 16 | - | 0.54 ± 0.04 | 357 ± 98 |
+| Online only | 3 | 2% ± 3 | 24% ± 29 | - | 0.87 ± 0.16 | 646 ± 196 |
 
 * **Success before online:** right after offline training for Cal-QL and CQL, an untrained agent for the others.
 * **Success at the end:** mean of the last three evaluations.

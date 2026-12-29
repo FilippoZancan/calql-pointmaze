@@ -1,0 +1,8 @@
+{
+  "run_name": "large_cql_s2",
+  "wall_minutes": 53.503476893901826,
+  "offline_minutes": 26.482256019115447,
+  "success_before_online": 0.4,
+  "success_final": 0.43333333333333335,
+  "regret": 0.59
+}

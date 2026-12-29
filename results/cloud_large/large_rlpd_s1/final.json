@@ -1,0 +1,8 @@
+{
+  "run_name": "large_rlpd_s1",
+  "wall_minutes": 5.646654820442199,
+  "offline_minutes": 5.960464477539063e-08,
+  "success_before_online": 0.05,
+  "success_final": 0.65,
+  "regret": 0.5325
+}

@@ -18,7 +18,7 @@ In a fresh environment (Windows, Linux or Mac):
 ```bash
 conda create -n calql-pointmaze python=3.11 -y
 conda activate calql-pointmaze
-git clone https://github.com/FilippoZancan/calql-pointmaze.git
+git clone -b main https://github.com/FilippoZancan/calql-pointmaze.git
 cd calql-pointmaze
 pip install -r requirements.txt
 python -m pytest tests -q
@@ -52,9 +52,9 @@ Measured on one cloud core per run, and a rough guess for a laptop at about 3 ti
 
 | | One cloud core | Laptop (guess) |
 |---|---|---|
-| One Cal-QL or CQL run on Medium (50k + 50k) | 50 min | 2.5 to 3 h |
+| One Cal-QL or CQL run on Medium (50k + 50k) | 50 min | about 3 h |
 | One RLPD or online-only run on Medium | 6 min | 20 min |
-| Step 2, the whole UMaze check, 2 runs at a time | 15 min | 45 min |
+| Step 2, the whole UMaze check, 2 runs at a time | 12 min | 40 min |
 | Step 4, all 12 runs, 3 at a time | 2 h | 6 to 7 h |
 
 With 10 sampled actions instead of 4, Cal-QL and CQL runs take about 3 times longer.
@@ -65,9 +65,11 @@ Any other flag goes to `train.py` (`python scripts/train.py --help`). **Use a ne
 
 ```bash
 python scripts/sweep.py --n_actions 10 --results_dir results/medium_10actions
-python scripts/sweep.py --methods calql cql --min_q_weight 1 --results_dir results/medium_weight1
+python scripts/sweep.py --methods calql cql --target_action_gap 3 --results_dir results/medium_gap3
 python scripts/sweep.py --goal random --results_dir results/medium_random_goal
 ```
+
+To make Cal-QL and CQL less conservative, raise `--target_action_gap`. `--min_q_weight` has little effect, because the penalty weight is tuned automatically to reach that gap.
 
 ## What you get
 

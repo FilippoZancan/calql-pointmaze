@@ -1,0 +1,40 @@
+{
+  "method": "calql",
+  "maze": "large",
+  "goal": "fixed",
+  "seed": 0,
+  "offline_updates": 50000,
+  "online_steps": 50000,
+  "utd": 1,
+  "start_steps": 5000,
+  "batch_size": 256,
+  "offline_ratio": 0.5,
+  "n_actions": 4,
+  "min_q_weight": 5.0,
+  "target_action_gap": 0.8,
+  "discount": 0.99,
+  "critic_hidden": [
+    256,
+    256
+  ],
+  "actor_hidden": [
+    256,
+    256
+  ],
+  "num_qs": 2,
+  "num_min_qs": 1,
+  "eval_episodes": 20,
+  "offline_eval_every": 5000,
+  "online_eval_every": 2500,
+  "log_every": 1000,
+  "results_dir": "/tmp/r/large",
+  "multi_thread": false,
+  "run_name": "large_calql_s0",
+  "dataset": {
+    "n_transitions": 1000000,
+    "n_episodes": 3319,
+    "episodes_reaching_goal": 3318,
+    "mean_episode_length": 301.29557095510694,
+    "mean_mc_return": -356.83245849609375
+  }
+}

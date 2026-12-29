@@ -66,6 +66,7 @@ Any other flag goes to `train.py` (`python scripts/train.py --help`). **Use a ne
 ```bash
 python scripts/sweep.py --n_actions 10 --results_dir results/medium_10actions
 python scripts/sweep.py --methods calql cql --target_action_gap 3 --results_dir results/medium_gap3
+python scripts/sweep.py --maze large --results_dir results/large
 python scripts/sweep.py --goal random --results_dir results/medium_random_goal
 ```
 
@@ -92,6 +93,15 @@ In `<results_dir>/analysis`: `summary.md` (start here), `success.png`, `diagnost
 | Online only | 0% | **97%** ± 6 | 0.46 ± 0.13 |
 
 ![Success rate on Medium](results/cloud_medium/analysis/success.png)
+
+On Large there is only **one seed** per method so far ([all files](results/cloud_large)). On Medium, seeds differed a lot, so this ranking may change.
+
+| Method | Before online | At the end | Regret |
+|---|---|---|---|
+| Cal-QL | 10% | 63% | 0.55 |
+| CQL | 70% | 57% | 0.45 |
+| RLPD | 0% | 88% | 0.50 |
+| Online only | 0% | 3% | 0.95 |
 
 ## Settings, and what differs from the paper
 

@@ -1,0 +1,112 @@
+# calql-pointmaze
+
+**Cal-QL** ([Nakamoto et al., 2023](https://arxiv.org/abs/2303.05479)) on **PointMaze**, small enough for a laptop CPU. It compares four methods on the same maze:
+
+| Method | Offline phase | Online phase |
+|---|---|---|
+| `calql` | conservative training with the return floor | same, on half dataset and half new samples |
+| `cql` | the same code without the floor | same |
+| `rlpd` | none | SAC with LayerNorm critics, on half dataset and half new samples |
+| `online` | none | the RLPD agent without the dataset |
+
+The question behind Cal-QL: after offline training, CQL's Q-values are too low, so the first online experience looks better than it is and the policy unlearns what it knew. Cal-QL stops pushing a Q-value down once it is below the return the dataset really achieved from that state (the *floor*). In the code this is the `jnp.maximum` pair in `conservative_gap` in [`calql/agents.py`](calql/agents.py).
+
+## Setup
+
+In a fresh environment (Windows, Linux or Mac):
+
+```bash
+conda create -n calql-pointmaze python=3.11 -y
+conda activate calql-pointmaze
+git clone https://github.com/FilippoZancan/calql-pointmaze.git
+cd calql-pointmaze
+pip install -r requirements.txt
+python -m pytest tests -q
+```
+
+The Minari datasets (1M steps each) download by themselves on first use.
+
+## Run it
+
+Same commands in PowerShell, Anaconda Prompt or a Linux shell. **Each step is worth doing only if the one before looks right.**
+
+```bash
+# 1. Does everything work? Tiny runs, results mean nothing.
+python scripts/sweep.py --preset smoke
+python scripts/analyze.py --results_dir results/smoke
+
+# 2. Small maze, all four methods, 1 seed, 10k offline updates + 10k online steps.
+python scripts/sweep.py --preset umaze
+python scripts/analyze.py --results_dir results/umaze
+
+# 3. Medium maze, Cal-QL and RLPD, 1 seed, 50k + 50k.
+python scripts/sweep.py --preset pilot
+python scripts/analyze.py --results_dir results/medium
+
+# 4. Medium maze, all four methods, 3 seeds. Skips the two runs from step 3.
+python scripts/sweep.py
+python scripts/analyze.py --results_dir results/medium
+```
+
+Measured on one cloud core per run, and a rough guess for a laptop at about 3 times slower:
+
+| | One cloud core | Laptop (guess) |
+|---|---|---|
+| One Cal-QL or CQL run on Medium (50k + 50k) | 50 min | 2.5 to 3 h |
+| One RLPD or online-only run on Medium | 6 min | 20 min |
+| Step 2, the whole UMaze check, 2 runs at a time | 15 min | 45 min |
+| Step 4, all 12 runs, 3 at a time | 2 h | 6 to 7 h |
+
+With 10 sampled actions instead of 4, Cal-QL and CQL runs take about 3 times longer.
+
+If a sweep is interrupted, run the same command again: finished runs are skipped, and a run that was cut off starts over. Add `--workers 3` to choose how many runs go at once. To follow a run, open its file in `<results_dir>/logs`.
+
+Any other flag goes to `train.py` (`python scripts/train.py --help`). **Use a new `--results_dir` when you change a setting**, because run names only hold the maze, method and seed:
+
+```bash
+python scripts/sweep.py --n_actions 10 --results_dir results/medium_10actions
+python scripts/sweep.py --methods calql cql --min_q_weight 1 --results_dir results/medium_weight1
+python scripts/sweep.py --goal random --results_dir results/medium_random_goal
+```
+
+## What you get
+
+In `<results_dir>/analysis`: `summary.md` (start here), `success.png`, `diagnostics.png` and `runs.csv`.
+
+* **Success before online / at the end / lowest online.** Cal-QL's claim is about the middle of the story: no drop when online training starts.
+* **Regret:** 1 minus the mean success rate over online training, the paper's measure. Lower is better.
+* **Steps per episode:** separates methods once they all reach the goal.
+* **Policy actions below the floor:** how often the floor is active. Near 0 means Cal-QL is behaving exactly like CQL.
+
+## Settings, and what differs from the paper
+
+Kept from the authors' [AntMaze script](https://github.com/nakamotoo/Cal-QL/blob/main/scripts/run_antmaze.sh): penalty weight 5 tuned to an action gap of 0.8, maximum over sampled actions in the target, no entropy term in the target, discount 0.99, learning rates 1e-4 (actor) and 3e-4 (critic), batch size 256, half offline samples online, 1 update per step, reward × 10 − 5.
+
+| | Paper (AntMaze) | Here |
+|---|---|---|
+| Offline updates + online steps | 1M + 1M | **50k + 50k** |
+| Sampled actions in the penalty | 10 | **4** (`--n_actions`) |
+| Critic | 4 × 256 | **2 × 256** (`--critic_hidden`) |
+| Seeds | 6 | **3** |
+| RLPD | 10 critics, 20 updates per step | **2 critics, 1 update per step**, same as the others |
+
+RLPD is therefore a cut-down version and not the paper's strongest baseline. Its target uses one randomly picked critic and no entropy term, as in RLPD's own AntMaze settings. It and `online` begin with 5,000 random steps.
+
+All methods share one loop, taken from the authors' code: play a whole episode, then do as many updates as it had steps. The floor of an online step needs the finished episode.
+
+## PointMaze details that matter
+
+* **The goal ends the episode, everywhere.** Minari marks it only as a cut-off, and its env keeps running. Here it is a true ending in the data, the env and the floor.
+* **Failed episodes get a floor of −500**, the return of −5 per step forever. In the datasets practically every episode succeeds, so this is mostly about online data.
+* **The goal is part of the input**, because it changes between episodes: `x, y, vx, vy, goal_x, goal_y`.
+* **Stale goals are fixed.** The first observation of each Minari episode still shows the previous goal, since the collector picks the new one a step later. The loader uses the episode's real goal throughout.
+* **Evaluation follows Minari's own evaluation maps:** one fixed goal and random starts, 300 steps on UMaze and 600 on Medium. Online training uses the same. `--goal random` draws a new goal every episode instead. Each evaluation is 20 episodes with the mean action, from the same 20 starts every time.
+* **The data is good.** It comes from a path planner with noise on its actions, not from weak agents.
+
+## Layout
+
+```
+calql/      agents.py (Cal-QL, CQL, RLPD), networks.py, data.py (env, dataset, floor), replay.py
+scripts/    train.py (one run), sweep.py (many runs), analyze.py (tables and plots)
+tests/      unit tests, plus a short run of each method on a tiny dataset made on the spot
+```

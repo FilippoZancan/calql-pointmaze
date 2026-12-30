@@ -1,0 +1,8 @@
+{
+  "run_name": "medium_cql_s0",
+  "wall_minutes": 152.0259902993838,
+  "offline_minutes": 77.60197327136993,
+  "success_before_online": 1.0,
+  "success_final": 1.0,
+  "regret": 0.0
+}

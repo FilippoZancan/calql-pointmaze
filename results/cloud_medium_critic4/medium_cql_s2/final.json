@@ -1,0 +1,8 @@
+{
+  "run_name": "medium_cql_s2",
+  "wall_minutes": 150.22462840477627,
+  "offline_minutes": 74.83035752773284,
+  "success_before_online": 1.0,
+  "success_final": 1.0,
+  "regret": 0.0
+}

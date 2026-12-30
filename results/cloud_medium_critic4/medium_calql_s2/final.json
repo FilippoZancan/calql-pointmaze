@@ -1,0 +1,8 @@
+{
+  "run_name": "medium_calql_s2",
+  "wall_minutes": 150.0870050986608,
+  "offline_minutes": 74.74398044347762,
+  "success_before_online": 1.0,
+  "success_final": 1.0,
+  "regret": 0.0
+}

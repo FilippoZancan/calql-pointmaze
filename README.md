@@ -89,7 +89,44 @@ In `<results_dir>/analysis`: `summary.md` (start here), `success.png`, `diagnost
 
 ## First results
 
-**These first two tables use the small 2-layer critic**, which was the default until 30 December 2026 (now `--critic_hidden 256 256`). 3 seeds on Medium, run in the cloud ([all files](results/cloud_medium)). The dataset was regenerated with Minari's own script, because the original could not be downloaded there, so expect small differences from your own runs.
+Run in the cloud with 3 seeds and the default settings (4-layer critic). The datasets were regenerated with Minari's own script, because the originals could not be downloaded there, so expect small differences from your own runs.
+
+**Medium** ([all files](results/cloud_medium_critic4))
+
+| Method | Before online | At the end | Regret | Steps per episode at the end |
+|---|---|---|---|---|
+| Cal-QL | 93% ± 12 | 100% ± 0 | 0.02 ± 0.04 | 189 ± 38 |
+| CQL | 100% ± 0 | 100% ± 0 | 0.00 ± 0.00 | 112 ± 21 |
+| RLPD | 0% | 94% ± 10 | 0.41 ± 0.04 | 131 ± 36 |
+| Online only | 0% | 99% ± 2 | 0.41 ± 0.07 | 123 ± 9 |
+
+![Success rate on Medium](results/cloud_medium_critic4/analysis/success.png)
+
+**Large** ([all files](results/cloud_large_critic4))
+
+| Method | Before online | At the end | Regret |
+|---|---|---|---|
+| Cal-QL | 63% ± 24 | 64% ± 18 | 0.34 ± 0.17 |
+| CQL | 80% ± 13 | **91%** ± 4 | **0.10** ± 0.02 |
+| RLPD | 2% ± 3 | 73% ± 6 | 0.53 ± 0.08 |
+| Online only | 2% ± 3 | 34% ± 28 | 0.86 ± 0.13 |
+
+![Success rate on Large with the 4-layer critic](results/cloud_large_critic4/analysis/success.png)
+
+### The critic size matters most
+
+Large again, changing one setting at a time. Values are success before online training / at the end:
+
+| Setting | Cal-QL | CQL | Seeds |
+|---|---|---|---|
+| Start: 2-layer critic, 4 sampled actions, 50k offline updates | 12% / 46% | 53% / 48% | 3 |
+| 10 sampled actions ([files](results/cloud_large_10actions)) | 55% / 8% | 60% / 23% | 1 |
+| 150k offline updates ([files](results/cloud_large_150k)) | 65% / 65% | - | 1 |
+| **4-layer critic, now the default** ([files](results/cloud_large_critic4)) | **63% / 64%** | **80% / 91%** | 3 |
+
+### Earlier results with the 2-layer critic
+
+These runs used `--critic_hidden 256 256`, the default until 30 December 2026. Medium, 3 seeds ([all files](results/cloud_medium)):
 
 | Method | Before online | At the end | Regret |
 |---|---|---|---|
@@ -110,28 +147,6 @@ The same on Large, 3 seeds ([all files](results/cloud_large)):
 | Online only | 2% ± 3 | 24% ± 29 | 0.87 ± 0.16 |
 
 ![Success rate on Large](results/cloud_large/analysis/success.png)
-
-### The critic size matters most
-
-Large again, changing one setting at a time. Values are success before online training / at the end:
-
-| Setting | Cal-QL | CQL | Seeds |
-|---|---|---|---|
-| Start: 2-layer critic, 4 sampled actions, 50k offline updates | 12% / 46% | 53% / 48% | 3 |
-| 10 sampled actions ([files](results/cloud_large_10actions)) | 55% / 8% | 60% / 23% | 1 |
-| 150k offline updates ([files](results/cloud_large_150k)) | 65% / 65% | - | 1 |
-| **4-layer critic, now the default** ([files](results/cloud_large_critic4)) | **63% / 64%** | **80% / 91%** | 3 |
-
-With the 4-layer critic, all methods over 3 seeds:
-
-| Method | Before online | At the end | Regret |
-|---|---|---|---|
-| Cal-QL | 63% ± 24 | 64% ± 18 | 0.34 ± 0.17 |
-| CQL | 80% ± 13 | **91%** ± 4 | **0.10** ± 0.02 |
-| RLPD | 2% ± 3 | 73% ± 6 | 0.53 ± 0.08 |
-| Online only | 2% ± 3 | 34% ± 28 | 0.86 ± 0.13 |
-
-![Success rate on Large with the 4-layer critic](results/cloud_large_critic4/analysis/success.png)
 
 ## Settings, and what differs from the paper
 

@@ -1,0 +1,3 @@
+run,method,seed,finished,success_before,success_final,worst,regret,steps_per_episode
+large_calql_s0,calql,0,True,0.55,0.08333333333333333,0.05,0.8625,740.8000000000001
+large_cql_s0,cql,0,True,0.6,0.2333333333333333,0.1,0.7575,660.5833333333334

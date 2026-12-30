@@ -22,7 +22,7 @@ from calql import networks as nets
 class CalQLConfig:
     calibrate: bool = True             # True: Cal-QL, False: CQL
     actor_hidden: Tuple[int, ...] = (256, 256)
-    critic_hidden: Tuple[int, ...] = (256, 256)   # paper: 4 x 256
+    critic_hidden: Tuple[int, ...] = (256, 256, 256, 256)
     actor_lr: float = 1e-4             # also the temperature's
     critic_lr: float = 3e-4            # also the penalty weight's
     discount: float = 0.99
@@ -35,7 +35,7 @@ class CalQLConfig:
 @dataclass
 class RLPDConfig:
     actor_hidden: Tuple[int, ...] = (256, 256)
-    critic_hidden: Tuple[int, ...] = (256, 256)
+    critic_hidden: Tuple[int, ...] = (256, 256, 256, 256)
     num_qs: int = 2                    # paper: 10
     num_min_qs: int = 1                # paper's AntMaze setting
     lr: float = 3e-4

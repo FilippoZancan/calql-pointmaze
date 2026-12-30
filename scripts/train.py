@@ -54,7 +54,8 @@ def get_args(argv=None):
     p.add_argument("--min_q_weight", type=float, default=5.0)
     p.add_argument("--target_action_gap", type=float, default=0.8)
     p.add_argument("--discount", type=float, default=0.99)
-    p.add_argument("--critic_hidden", type=int, nargs="+", default=[256, 256], help="paper: 256 256 256 256")
+    p.add_argument("--critic_hidden", type=int, nargs="+", default=[256, 256, 256, 256],
+                   help="256 256 is about 3 times faster for Cal-QL and CQL, but much worse on Large")
     p.add_argument("--actor_hidden", type=int, nargs="+", default=[256, 256])
     p.add_argument("--num_qs", type=int, default=2, help="RLPD and online only (paper: 10)")
     p.add_argument("--num_min_qs", type=int, default=1, help="RLPD and online only")

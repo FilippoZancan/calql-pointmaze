@@ -37,25 +37,31 @@ python scripts/analyze.py --results_dir results/smoke
 
 # 2. Small maze, all four methods, 1 seed, 10k offline updates + 10k online steps.
 python scripts/sweep.py --preset umaze
-python scripts/analyze.py --results_dir results/umaze
+python scripts/analyze.py --results_dir results/umaze_critic4
 
 # 3. Medium maze, Cal-QL and RLPD, 1 seed, 50k + 50k.
 python scripts/sweep.py --preset pilot
-python scripts/analyze.py --results_dir results/medium
+python scripts/analyze.py --results_dir results/medium_critic4
 
 # 4. Medium maze, all four methods, 3 seeds. Skips the two runs from step 3.
 python scripts/sweep.py
-python scripts/analyze.py --results_dir results/medium
+python scripts/analyze.py --results_dir results/medium_critic4
 ```
 
 Measured on one cloud core per run, and a rough guess for a laptop at about 3 times slower:
 
 | | One cloud core | Laptop (guess) |
 |---|---|---|
-| One Cal-QL or CQL run on Medium (50k + 50k) | 50 min | about 3 h |
-| One RLPD or online-only run on Medium | 6 min | 20 min |
-| Step 2, the whole UMaze check, 2 runs at a time | 12 min | 40 min |
-| Step 4, all 12 runs, 3 at a time | 2 h | 6 to 7 h |
+| One Cal-QL or CQL run on Medium (50k + 50k) | 2 h 45 min | 8 to 9 h |
+| One RLPD or online-only run on Medium | 12 min | 40 min |
+| Step 2, the whole UMaze check, 2 runs at a time | 40 min | 2 h |
+| Step 4, all 12 runs, 3 at a time | 6 h | 18 to 20 h |
+
+**Too slow for your laptop?** The small critic is about 3 times faster, at the cost of much worse results on Large (see [below](#the-critic-size-matters-most)):
+
+```bash
+python scripts/sweep.py --critic_hidden 256 256 --results_dir results/medium_critic2
+```
 
 With 10 sampled actions instead of 4, Cal-QL and CQL runs take about 3 times longer.
 
@@ -83,7 +89,7 @@ In `<results_dir>/analysis`: `summary.md` (start here), `success.png`, `diagnost
 
 ## First results
 
-3 seeds on Medium with the default settings, run in the cloud ([all files](results/cloud_medium)). The dataset was regenerated with Minari's own script, because the original could not be downloaded there, so expect small differences from your own runs.
+**These first two tables use the small 2-layer critic**, which was the default until 30 December 2026 (now `--critic_hidden 256 256`). 3 seeds on Medium, run in the cloud ([all files](results/cloud_medium)). The dataset was regenerated with Minari's own script, because the original could not be downloaded there, so expect small differences from your own runs.
 
 | Method | Before online | At the end | Regret |
 |---|---|---|---|
@@ -111,10 +117,10 @@ Large again, changing one setting at a time. Values are success before online tr
 
 | Setting | Cal-QL | CQL | Seeds |
 |---|---|---|---|
-| Default (2-layer critic, 4 sampled actions, 50k offline updates) | 12% / 46% | 53% / 48% | 3 |
+| Start: 2-layer critic, 4 sampled actions, 50k offline updates | 12% / 46% | 53% / 48% | 3 |
 | 10 sampled actions ([files](results/cloud_large_10actions)) | 55% / 8% | 60% / 23% | 1 |
 | 150k offline updates ([files](results/cloud_large_150k)) | 65% / 65% | - | 1 |
-| **4-layer critic** ([files](results/cloud_large_critic4)) | **63% / 64%** | **80% / 91%** | 3 |
+| **4-layer critic, now the default** ([files](results/cloud_large_critic4)) | **63% / 64%** | **80% / 91%** | 3 |
 
 With the 4-layer critic, all methods over 3 seeds:
 
@@ -127,17 +133,14 @@ With the 4-layer critic, all methods over 3 seeds:
 
 ![Success rate on Large with the 4-layer critic](results/cloud_large_critic4/analysis/success.png)
 
-To use it, add `--critic_hidden 256 256 256 256` and a new `--results_dir`. Cal-QL and CQL runs then take about 3 times longer.
-
 ## Settings, and what differs from the paper
 
-Kept from the authors' [AntMaze script](https://github.com/nakamotoo/Cal-QL/blob/main/scripts/run_antmaze.sh): penalty weight 5 tuned to an action gap of 0.8, maximum over sampled actions in the target, no entropy term in the target, discount 0.99, learning rates 1e-4 (actor) and 3e-4 (critic), batch size 256, half offline samples online, 1 update per step, reward × 10 − 5.
+Kept from the authors' [AntMaze script](https://github.com/nakamotoo/Cal-QL/blob/main/scripts/run_antmaze.sh): 4 × 256 critic, penalty weight 5 tuned to an action gap of 0.8, maximum over sampled actions in the target, no entropy term in the target, discount 0.99, learning rates 1e-4 (actor) and 3e-4 (critic), batch size 256, half offline samples online, 1 update per step, reward × 10 − 5.
 
 | | Paper (AntMaze) | Here |
 |---|---|---|
 | Offline updates + online steps | 1M + 1M | **50k + 50k** |
 | Sampled actions in the penalty | 10 | **4** (`--n_actions`) |
-| Critic | 4 × 256 | **2 × 256** (`--critic_hidden`) |
 | Seeds | 6 | **3** |
 | RLPD | 10 critics, 20 updates per step | **2 critics, 1 update per step**, same as the others |
 

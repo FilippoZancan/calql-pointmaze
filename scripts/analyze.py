@@ -1,6 +1,6 @@
 """Tables and plots for a results folder.
 
-    python scripts/analyze.py --results_dir results/medium
+    python scripts/analyze.py --results_dir results/medium_critic4
 
 Writes <results_dir>/analysis/: summary.md (start here), runs.csv,
 success.png and diagnostics.png. Unfinished runs are left out unless you add
@@ -182,7 +182,7 @@ def plot(runs, out):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--results_dir", default="results/medium")
+    p.add_argument("--results_dir", default="results/medium_critic4")
     p.add_argument("--include_unfinished", action="store_true")
     args = p.parse_args()
     runs = load(args.results_dir, args.include_unfinished)

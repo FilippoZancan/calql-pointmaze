@@ -29,12 +29,12 @@ PRESETS = {
                   extra=["--offline_updates", "500", "--online_steps", "1500", "--start_steps", "500",
                          "--offline_eval_every", "250", "--online_eval_every", "500", "--log_every", "250",
                          "--eval_episodes", "5"]),
-    "umaze": dict(maze="umaze", methods=METHODS, seeds=[0], results_dir="results/umaze",
+    "umaze": dict(maze="umaze", methods=METHODS, seeds=[0], results_dir="results/umaze_critic4",
                   extra=["--offline_updates", "10000", "--online_steps", "10000", "--start_steps", "2000",
                          "--offline_eval_every", "2000", "--online_eval_every", "1000"]),
     # The pilot shares its folder with the full grid, which then skips these two runs.
-    "pilot": dict(maze="medium", methods=("calql", "rlpd"), seeds=[0], results_dir="results/medium", extra=[]),
-    "full": dict(maze="medium", methods=METHODS, seeds=[0, 1, 2], results_dir="results/medium", extra=[]),
+    "pilot": dict(maze="medium", methods=("calql", "rlpd"), seeds=[0], results_dir="results/medium_critic4", extra=[]),
+    "full": dict(maze="medium", methods=METHODS, seeds=[0, 1, 2], results_dir="results/medium_critic4", extra=[]),
 }
 # Settings that don't change the result of a run.
 IGNORED = ("results_dir", "multi_thread")

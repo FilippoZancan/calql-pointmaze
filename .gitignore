@@ -5,3 +5,4 @@ results/smoke/
 *.log
 .venv/
 MUJOCO_LOG.TXT
+data/

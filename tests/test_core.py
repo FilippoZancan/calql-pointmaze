@@ -16,6 +16,7 @@ import jax.numpy as jnp  # noqa: E402
 
 from calql import data as D  # noqa: E402
 from calql import networks as nets  # noqa: E402
+from calql import weak_data  # noqa: E402
 from calql.agents import CalQLAgent, CalQLConfig, RLPDAgent, RLPDConfig, conservative_gap  # noqa: E402
 from calql.replay import ReplayBuffer, sample_batch  # noqa: E402
 
@@ -76,6 +77,14 @@ def test_batches_mix_the_two_sources():
     assert sample_batch(buf(1), buf(0), 100, 0.25, rng)["rewards"].sum() == 75
     assert sample_batch(None, buf(0), 100, 0.25, rng)["rewards"].sum() == 0
     assert sample_batch(buf(1), None, 100, 0.25, rng)["rewards"].sum() == 100
+
+
+def test_wandering_makes_the_data_worse():
+    good, good_info = weak_data.collect("umaze", 0.0, 3000, 0.99)
+    _, lost_info = weak_data.collect("umaze", 1.0, 3000, 0.99)
+    assert good_info["episodes_reaching_goal"] == good_info["n_episodes"]
+    assert lost_info["mean_mc_return"] < good_info["mean_mc_return"]
+    assert (good["mc_returns"][good["masks"] == 0] == 5).all()
 
 
 # -------------------------------------------------------------- agents

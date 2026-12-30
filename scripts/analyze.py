@@ -73,7 +73,8 @@ def fmt(x, digits=0, percent=False):
 def write_summary(path, table, runs):
     cfg = runs[0]["cfg"]
     lines = [
-        f"# PointMaze {cfg['maze']}, {cfg['goal']} goal", "",
+        f"# PointMaze {cfg['maze']}, {cfg['goal']} goal" + (
+            f", data from an agent that wanders ({cfg['wander']:g})" if cfg.get("wander") is not None else ""), "",
         "Mean ± standard deviation over seeds.", "",
         "| Method | Seeds | Success before online | Success at the end | Lowest online | Regret | Steps per episode at the end |",
         "|---|---|---|---|---|---|---|"]

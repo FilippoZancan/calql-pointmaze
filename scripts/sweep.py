@@ -4,6 +4,7 @@
     python scripts/sweep.py --preset umaze     # small maze, all methods, 1 seed
     python scripts/sweep.py --preset pilot     # Medium, Cal-QL and RLPD, 1 seed
     python scripts/sweep.py                    # Medium, all methods, 3 seeds
+    python scripts/sweep.py --preset weak      # Large, data from an agent that gets lost, 3 seeds
 
 Resumable: finished runs with the same settings are skipped, so the same
 command picks up where it stopped (an interrupted run starts over). Flags this
@@ -22,6 +23,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 from calql import data as D  # noqa: E402
+from calql import weak_data  # noqa: E402
 from train import METHODS, get_args, run_name  # noqa: E402
 
 PRESETS = {
@@ -35,6 +37,9 @@ PRESETS = {
     # The pilot shares its folder with the full grid, which then skips these two runs.
     "pilot": dict(maze="medium", methods=("calql", "rlpd"), seeds=[0], results_dir="results/medium_critic4", extra=[]),
     "full": dict(maze="medium", methods=METHODS, seeds=[0, 1, 2], results_dir="results/medium_critic4", extra=[]),
+    # wander 0.7: about half of the episodes reach the goal, against practically all in Minari's data.
+    "weak": dict(maze="large", methods=METHODS, seeds=[0, 1, 2], results_dir="results/large_weak",
+                 extra=["--wander", "0.7"]),
 }
 # Settings that don't change the result of a run.
 IGNORED = ("results_dir", "multi_thread")
@@ -85,8 +90,12 @@ def main():
         return
 
     if any(m != "online" for m in args.methods):    # once, before parallel runs race for it
-        print(f"Fetching {D.MAZES[args.maze]['dataset']} if needed ...", flush=True)
-        D.load_minari(args.maze)
+        settings = get_args(next(iter(todo.values())))
+        if settings.wander is None:
+            print(f"Fetching {D.MAZES[args.maze]['dataset']} if needed ...", flush=True)
+            D.load_minari(args.maze)
+        else:
+            weak_data.load(args.maze, settings.wander, settings.discount)
 
     log_dir = os.path.join(args.results_dir, "logs")
     os.makedirs(log_dir, exist_ok=True)

@@ -30,6 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np  # noqa: E402
 
 from calql import data as D  # noqa: E402
+from calql import weak_data  # noqa: E402
 from calql.agents import CalQLAgent, CalQLConfig, RLPDAgent, RLPDConfig  # noqa: E402
 from calql.replay import ReplayBuffer, sample_batch  # noqa: E402
 
@@ -42,6 +43,9 @@ def get_args(argv=None):
     p.add_argument("--maze", default="medium", choices=list(D.MAZES))
     p.add_argument("--goal", default="fixed", choices=["fixed", "random"],
                    help="online and evaluation goal: Minari's fixed evaluation goal, or a new one each episode")
+    p.add_argument("--wander", type=float, default=None,
+                   help="train on generated data from an agent that gets lost with this probability at each cell, "
+                        "0 to 1, instead of Minari's data (see calql/weak_data.py)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--offline_updates", type=int, default=50_000, help="Cal-QL and CQL only (paper: 1M)")
     p.add_argument("--online_steps", type=int, default=50_000, help="environment steps (paper: 1M)")
@@ -148,7 +152,10 @@ def main(argv=None):
 
     offline, data_info = None, {}
     if args.method != "online":
-        transitions, data_info = D.load_offline(args.maze, args.discount)
+        if args.wander is None:
+            transitions, data_info = D.load_offline(args.maze, args.discount)
+        else:
+            transitions, data_info = weak_data.load(args.maze, args.wander, args.discount)
         offline = ReplayBuffer.from_transitions(transitions)
         print(f"[{name}] dataset: {data_info}", flush=True)
 

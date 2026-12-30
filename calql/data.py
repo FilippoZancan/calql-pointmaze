@@ -139,12 +139,8 @@ def load_minari(maze: str):
     return minari.load_dataset(MAZES[maze]["dataset"], download=True)
 
 
-def load_offline(maze: str, discount: float):
-    """Returns (transitions, info) for the whole dataset."""
-    eps: List[Dict[str, np.ndarray]] = []
-    for ep in load_minari(maze).iterate_episodes():
-        eps.append(episode_to_transitions(ep.observations["observation"], ep.observations["desired_goal"],
-                                          ep.actions, ep.rewards, discount))
+def join_episodes(eps: List[Dict[str, np.ndarray]]):
+    """Returns (transitions, info) for a list of episodes."""
     data = {k: np.concatenate([e[k] for e in eps]) for k in eps[0]}
     info = {
         "n_transitions": len(data["rewards"]), "n_episodes": len(eps),
@@ -153,3 +149,11 @@ def load_offline(maze: str, discount: float):
         "mean_mc_return": float(data["mc_returns"].mean()),
     }
     return data, info
+
+
+def load_offline(maze: str, discount: float):
+    """The whole Minari dataset, as (transitions, info)."""
+    return join_episodes([
+        episode_to_transitions(ep.observations["observation"], ep.observations["desired_goal"],
+                               ep.actions, ep.rewards, discount)
+        for ep in load_minari(maze).iterate_episodes()])

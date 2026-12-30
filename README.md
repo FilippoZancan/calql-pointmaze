@@ -57,6 +57,20 @@ Measured on one cloud core per run, and a rough guess for a laptop at about 3 ti
 | Step 2, the whole UMaze check, 2 runs at a time | 40 min | 2 h |
 | Step 4, all 12 runs, 3 at a time | 6 h | 18 to 20 h |
 
+### Large with weaker data
+
+Minari's data comes from a planner that nearly always reaches the goal, and on it CQL never gets worse online, which is the problem Cal-QL is built to fix. This preset trains on data from an agent that gets lost: at each cell it walks to a random neighbour with probability 0.7, so only about half of its episodes reach the goal, after long detours. The data is generated once, in a few minutes, and kept in `data/`.
+
+```bash
+python scripts/sweep.py --preset weak --seeds 0     # one seed of each method first
+python scripts/analyze.py --results_dir results/large_weak
+python scripts/sweep.py --preset weak               # the other two seeds
+```
+
+Compare with [the same maze on Minari's data](#first-results). For other data, change `--wander` (0 is a good planner, 1 ignores the goal) together with `--results_dir`.
+
+### Time and options
+
 **Too slow for your laptop?** The small critic is about 3 times faster, at the cost of much worse results on Large (see [below](#the-critic-size-matters-most)):
 
 ```bash
@@ -64,6 +78,8 @@ python scripts/sweep.py --critic_hidden 256 256 --results_dir results/medium_cri
 ```
 
 With 10 sampled actions instead of 4, Cal-QL and CQL runs take about 3 times longer.
+
+To estimate a run's total time, open its log after the line `offline 5000` and multiply the minutes shown there by 20.
 
 If a sweep is interrupted, run the same command again: finished runs are skipped, and a run that was cut off starts over. Add `--workers 3` to choose how many runs go at once. To follow a run, open its file in `<results_dir>/logs`.
 
@@ -175,7 +191,7 @@ All methods share one loop, taken from the authors' code: play a whole episode, 
 ## Layout
 
 ```
-calql/      agents.py (Cal-QL, CQL, RLPD), networks.py, data.py (env, dataset, floor), replay.py
+calql/      agents.py (Cal-QL, CQL, RLPD), networks.py, data.py (env, dataset, floor), weak_data.py, replay.py
 scripts/    train.py (one run), sweep.py (many runs), analyze.py (tables and plots)
 tests/      unit tests, plus a short run of each method on a tiny dataset made on the spot
 ```

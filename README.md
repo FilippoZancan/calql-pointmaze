@@ -105,6 +105,30 @@ The same on Large, 3 seeds ([all files](results/cloud_large)):
 
 ![Success rate on Large](results/cloud_large/analysis/success.png)
 
+### The critic size matters most
+
+Large again, changing one setting at a time. Values are success before online training / at the end:
+
+| Setting | Cal-QL | CQL | Seeds |
+|---|---|---|---|
+| Default (2-layer critic, 4 sampled actions, 50k offline updates) | 12% / 46% | 53% / 48% | 3 |
+| 10 sampled actions ([files](results/cloud_large_10actions)) | 55% / 8% | 60% / 23% | 1 |
+| 150k offline updates ([files](results/cloud_large_150k)) | 65% / 65% | - | 1 |
+| **4-layer critic** ([files](results/cloud_large_critic4)) | **63% / 64%** | **80% / 91%** | 3 |
+
+With the 4-layer critic, all methods over 3 seeds:
+
+| Method | Before online | At the end | Regret |
+|---|---|---|---|
+| Cal-QL | 63% ± 24 | 64% ± 18 | 0.34 ± 0.17 |
+| CQL | 80% ± 13 | **91%** ± 4 | **0.10** ± 0.02 |
+| RLPD | 2% ± 3 | 73% ± 6 | 0.53 ± 0.08 |
+| Online only | 2% ± 3 | 34% ± 28 | 0.86 ± 0.13 |
+
+![Success rate on Large with the 4-layer critic](results/cloud_large_critic4/analysis/success.png)
+
+To use it, add `--critic_hidden 256 256 256 256` and a new `--results_dir`. Cal-QL and CQL runs then take about 3 times longer.
+
 ## Settings, and what differs from the paper
 
 Kept from the authors' [AntMaze script](https://github.com/nakamotoo/Cal-QL/blob/main/scripts/run_antmaze.sh): penalty weight 5 tuned to an action gap of 0.8, maximum over sampled actions in the target, no entropy term in the target, discount 0.99, learning rates 1e-4 (actor) and 3e-4 (critic), batch size 256, half offline samples online, 1 update per step, reward × 10 − 5.

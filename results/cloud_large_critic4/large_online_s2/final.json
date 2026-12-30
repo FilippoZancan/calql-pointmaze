@@ -1,0 +1,8 @@
+{
+  "run_name": "large_online_s2",
+  "wall_minutes": 12.249850328763326,
+  "offline_minutes": 8.742014567057291e-08,
+  "success_before_online": 0.0,
+  "success_final": 0.016666666666666666,
+  "regret": 0.9975
+}

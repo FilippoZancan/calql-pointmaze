@@ -1,0 +1,8 @@
+{
+  "run_name": "large_calql_s1",
+  "wall_minutes": 165.85192200740178,
+  "offline_minutes": 82.95038233598073,
+  "success_before_online": 0.55,
+  "success_final": 0.6666666666666666,
+  "regret": 0.30000000000000004
+}
